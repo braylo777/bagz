@@ -139,6 +139,7 @@ impl AnthropicLlm {
         Self {
             model: model.into(),
             agent: ureq::AgentBuilder::new()
+                .tls_config(crate::pq_tls::client_config())
                 .timeout(Duration::from_secs(120))
                 .build(),
         }

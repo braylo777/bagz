@@ -24,6 +24,7 @@ pub mod ingest;
 pub mod llm;
 pub mod metrics;
 pub mod model;
+pub mod pq_tls;
 pub mod profile;
 pub mod rank;
 pub mod text;

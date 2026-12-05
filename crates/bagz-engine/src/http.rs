@@ -26,6 +26,7 @@ pub struct LiveClient {
 impl LiveClient {
     pub fn new() -> Self {
         let agent = ureq::AgentBuilder::new()
+            .tls_config(crate::pq_tls::client_config())
             .timeout(Duration::from_secs(60))
             .user_agent(concat!("bagz-ingest/", env!("CARGO_PKG_VERSION")))
             .build();
