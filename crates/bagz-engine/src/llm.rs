@@ -138,10 +138,7 @@ impl AnthropicLlm {
     pub fn new(model: impl Into<String>) -> Self {
         Self {
             model: model.into(),
-            agent: ureq::AgentBuilder::new()
-                .tls_config(crate::pq_tls::client_config())
-                .timeout(Duration::from_secs(120))
-                .build(),
+            agent: crate::pq_tls::agent(Duration::from_secs(120), None),
         }
     }
 }
@@ -159,11 +156,12 @@ impl Llm for AnthropicLlm {
         let resp: serde_json::Value = self
             .agent
             .post("https://api.anthropic.com/v1/messages")
-            .set("x-api-key", &key)
-            .set("anthropic-version", "2023-06-01")
+            .header("x-api-key", &key)
+            .header("anthropic-version", "2023-06-01")
             .send_json(body)
             .map_err(|e| Error::Llm(e.to_string()))?
-            .into_json()
+            .body_mut()
+            .read_json()
             .map_err(|e| Error::Llm(e.to_string()))?;
         parse_anthropic(&resp)
     }

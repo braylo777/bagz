@@ -13,7 +13,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 thiserror = "1"
-ureq = { version = "2", features = ["json"] }
+# ureq 3 without its ring provider; pq_tls supplies aws-lc-rs.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "json", "gzip"] }
 # PQC (NSA 2026-12-02): aws-lc-rs provider offers hybrid X25519MLKEM768 first.
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 webpki-roots = "0.26"

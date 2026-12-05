@@ -3,7 +3,6 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -25,11 +24,10 @@ pub struct LiveClient {
 
 impl LiveClient {
     pub fn new() -> Self {
-        let agent = ureq::AgentBuilder::new()
-            .tls_config(crate::pq_tls::client_config())
-            .timeout(Duration::from_secs(60))
-            .user_agent(concat!("bagz-ingest/", env!("CARGO_PKG_VERSION")))
-            .build();
+        let agent = crate::pq_tls::agent(
+            Duration::from_secs(60),
+            Some(concat!("bagz-ingest/", env!("CARGO_PKG_VERSION"))),
+        );
         Self { agent }
     }
 }
@@ -42,15 +40,15 @@ impl Default for LiveClient {
 
 impl HttpClient for LiveClient {
     fn get(&self, url: &str) -> Result<String> {
-        let resp = self.agent.get(url).call().map_err(|e| Error::Http {
+        let mut resp = self.agent.get(url).call().map_err(|e| Error::Http {
             url: url.to_string(),
             message: e.to_string(),
         })?;
-        // `into_string` caps bodies at 10 MB; large boards send more.
-        let mut body = String::new();
-        resp.into_reader()
-            .take(MAX_BODY)
-            .read_to_string(&mut body)
+        // The default body cap is 10 MB; large boards send more.
+        let body = resp.body_mut()
+            .with_config()
+            .limit(MAX_BODY)
+            .read_to_string()
             .map_err(|e| Error::Http {
                 url: url.to_string(),
                 message: e.to_string(),
